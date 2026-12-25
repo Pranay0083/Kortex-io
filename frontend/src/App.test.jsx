@@ -128,7 +128,11 @@ describe("App routes", () => {
     renderAt("/login");
     expect(await screen.findByTestId("login-email")).toHaveValue("");
     fireEvent.click(await screen.findByTestId("login-demo-btn"));
-    expect(await screen.findByTestId("shell-demo-note")).toHaveTextContent("Shared demo account");
+    // The dashboard shell is lazy-loaded; on a cold module cache the chunk can
+    // take longer than findBy's 1 s default to import, so allow more time.
+    expect(await screen.findByTestId("shell-demo-note", {}, { timeout: 5000 })).toHaveTextContent(
+      "Shared demo account",
+    );
     expect(countCalls(calls, "POST /auth/demo")).toBe(1);
     expect(countCalls(calls, "POST /auth/login")).toBe(0);
   });
