@@ -3,10 +3,10 @@
 ## Start the application
 
 ```bash
-cp .env.example .env
-# Set JWT_SECRET (openssl rand -hex 32). POSTGRES_URL defaults to the bundled postgres service.
 docker compose up --build
 ```
+
+No `.env` is required: compose supplies local-dev defaults, including a public `JWT_SECRET`. Copy `.env.example` to `.env` to override anything, and set your own `JWT_SECRET` (`openssl rand -hex 32`) for any non-local use. `POSTGRES_URL` defaults to the bundled postgres service.
 
 The service listens on `http://localhost:8090`. With `DEMO_MODE=true` the login page offers **Try the demo**, which signs visitors into a shared, non-admin demo account that owns the seeded links; those links cannot be deleted or disabled, and missing ones are re-created on boot. Sign in as the admin (`ADMIN_EMAIL` / `ADMIN_PASSWORD`) for the admin-only load generator. All configuration is documented in `.env.example`.
 
