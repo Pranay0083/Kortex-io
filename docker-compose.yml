@@ -46,6 +46,14 @@ services:
       GEOIP_DB: ${GEOIP_DB:-}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@kortex.dev}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-kortex2026}
+      # Tuning and seed settings; defaults match the backend's own.
+      SEED_EVENTS: ${SEED_EVENTS:-180000}
+      ANALYTICS_RETENTION_DAYS: ${ANALYTICS_RETENTION_DAYS:-30}
+      SHARD_COUNT: ${SHARD_COUNT:-4}
+      RING_VNODES: ${RING_VNODES:-160}
+      BUS_PARTITIONS: ${BUS_PARTITIONS:-4}
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-3600}
+      NODE_ID: ${NODE_ID:-1}
     # volumes:
     #   - ./geoip:/geoip:ro
     depends_on:
