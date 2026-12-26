@@ -12,14 +12,41 @@ The service listens on `http://localhost:8090`. With `DEMO_MODE=true` the login 
 
 ## Local development
 
-```bash
-# backend (needs Postgres + Redis, e.g. `docker compose up postgres redis`)
-cd backend && go run .
-go test -race ./...
+Run the Go backend on your machine against the bundled Postgres and Redis. The
+plain `docker compose up` publishes neither database, so it can't clash with a
+Postgres or Redis already on your machine; `compose.dev.yml` is an opt-in
+override that publishes both on `127.0.0.1`:
 
-# frontend (Vite dev server on :3000, proxies /api to :8090)
+```bash
+# 1. Postgres + Redis on localhost (change host ports with KORTEX_PG_PORT / KORTEX_REDIS_PORT)
+docker compose -f docker-compose.yml -f compose.dev.yml up -d postgres redis
+
+# 2. backend on :8090 (API only; the frontend runs from Vite below)
+cd backend
+POSTGRES_URL='postgres://kortex:kortex@localhost:5432/kortex?sslmode=disable' \
+REDIS_URL='redis://localhost:6379' \
+JWT_SECRET="$(openssl rand -hex 32)" \
+go run .
+
+# 3. frontend: Vite dev server on :3000, proxies /api to :8090
 cd frontend && yarn install && yarn dev
-yarn lint && yarn test && yarn build
+
+# stop the databases (add -v to wipe the data)
+docker compose -f docker-compose.yml -f compose.dev.yml down
+```
+
+The variables are passed on the command line rather than put in `.env` because
+compose also reads `.env`, and a localhost `POSTGRES_URL` there would break the
+containerised app. Real environment variables win over `.env` for `go run`. If
+you changed the ports or the `POSTGRES_USER` / `POSTGRES_PASSWORD` /
+`POSTGRES_DB` values, adjust the URLs to match. A fresh `JWT_SECRET` on every
+run signs you out on restart; reuse one value to stay signed in.
+
+Tests and checks (no database needed):
+
+```bash
+cd backend && go test -race ./...
+cd frontend && yarn lint && yarn test && yarn build
 ```
 
 Geography comes from Cloudflare's `CF-IPCountry` header or an optional MaxMind GeoLite2 database (`GEOIP_DB`); otherwise real clicks are recorded as `unknown`. Only seeded and ingest-benchmark events use synthetic geography. The console doesn't show country or city, since without one of those sources live clicks would all read "unknown".

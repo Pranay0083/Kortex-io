@@ -1,0 +1,14 @@
+# Opt-in override for running the Go backend on the host against the bundled
+# Postgres and Redis. Publishes both on 127.0.0.1 only; change the host ports
+# with KORTEX_PG_PORT / KORTEX_REDIS_PORT if 5432 or 6379 is already taken.
+#
+#   docker compose -f docker-compose.yml -f compose.dev.yml up -d postgres redis
+#
+# See docs/development.md for the matching `go run .` command.
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:${KORTEX_PG_PORT:-5432}:5432"
+  redis:
+    ports:
+      - "127.0.0.1:${KORTEX_REDIS_PORT:-6379}:6379"
