@@ -1,14 +1,15 @@
 services:
   postgres:
     image: postgres:15-alpine
+    # Local-dev credentials; override any of them in .env.
     environment:
-      POSTGRES_USER: kortex
-      POSTGRES_PASSWORD: kortex
-      POSTGRES_DB: kortex
+      POSTGRES_USER: ${POSTGRES_USER:-kortex}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kortex}
+      POSTGRES_DB: ${POSTGRES_DB:-kortex}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U kortex -d kortex"]
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -28,9 +29,11 @@ services:
     environment:
       KORTEX_PORT: "8090"
       # Set POSTGRES_URL in .env to use an external database (e.g. Neon).
-      POSTGRES_URL: ${POSTGRES_URL:-postgres://kortex:kortex@postgres:5432/kortex?sslmode=disable}
+      POSTGRES_URL: ${POSTGRES_URL:-postgres://${POSTGRES_USER:-kortex}:${POSTGRES_PASSWORD:-kortex}@postgres:5432/${POSTGRES_DB:-kortex}?sslmode=disable}
       REDIS_URL: redis://redis:6379
-      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (openssl rand -hex 32)}
+      # Local-dev fallback so `docker compose up` needs no setup. It is public,
+      # so set your own (openssl rand -hex 32) anywhere but your own machine.
+      JWT_SECRET: ${JWT_SECRET:-local-dev-only-insecure-jwt-secret-0000}
       PUBLIC_BASE_URL: http://localhost:8090
       CORS_ORIGINS: ${CORS_ORIGINS:-}
       # plain http on localhost: browsers drop Secure cookies otherwise
@@ -43,6 +46,14 @@ services:
       GEOIP_DB: ${GEOIP_DB:-}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@kortex.dev}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-kortex2026}
+      # Tuning and seed settings; defaults match the backend's own.
+      SEED_EVENTS: ${SEED_EVENTS:-180000}
+      ANALYTICS_RETENTION_DAYS: ${ANALYTICS_RETENTION_DAYS:-30}
+      SHARD_COUNT: ${SHARD_COUNT:-4}
+      RING_VNODES: ${RING_VNODES:-160}
+      BUS_PARTITIONS: ${BUS_PARTITIONS:-4}
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-3600}
+      NODE_ID: ${NODE_ID:-1}
     # volumes:
     #   - ./geoip:/geoip:ro
     depends_on:

@@ -9,11 +9,13 @@
 | `POST` | `/api/auth/demo` | Demo mode only: sign in to the shared non-admin demo account; body is `{ user }`. |
 | `POST` | `/api/auth/refresh` | Rotate the refresh token (single use; replays are rejected). |
 | `POST` | `/api/auth/logout` | Revoke tokens and clear cookies (works without a valid session). |
+| `GET` | `/api/auth/me` | Current user (requires a session). |
 | `GET` | `/api/system/stats` | Cache, broker, OLAP, shard, and runtime statistics (cached ~5s). |
 | `GET` | `/api/bench/status` | Current benchmark snapshot. |
-| `GET` | `/api/lab/*` | Snowflake, consistent-hash, and Bloom-filter playground endpoints (API only; inputs are clamped). |
+| `GET`, `POST` | `/api/lab/*` | Snowflake, consistent-hash, and Bloom-filter playground endpoints (API only; inputs are clamped; the lab Bloom filter's `add` and `reset` are `POST`). |
 | `GET` | `/api/health` | Check service and PostgreSQL health. |
-| `GET` | `/api/r/{code}` | Resolve a short link and redirect. |
+| `GET`, `HEAD` | `/{code}` | Resolve a short link and redirect (only `GET` counts as a click). |
+| `GET`, `HEAD` | `/api/r/{code}` | Same redirect under the API prefix. |
 | `GET` | `/api/resolve/{code}` | Resolve a link as JSON (`status`, `active`, `expired`; no destination for disabled/expired links). |
 | `GET` | `/api/qr/{code}` | Generate a 512px PNG QR code. |
 
